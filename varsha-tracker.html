@@ -1,0 +1,1531 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Varsha × AI — The Operator Log</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Mono:wght@300;400;500&family=Syne:wght@400;600;700;800&display=swap');
+
+  :root {
+    --bg: #0a0a08;
+    --surface: #111110;
+    --border: #222220;
+    --accent: #c8f060;
+    --accent2: #f0a030;
+    --accent3: #60c8f0;
+    --text: #e8e6e0;
+    --muted: #666660;
+    --danger: #f06060;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    width: 8px; height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.1s ease;
+    mix-blend-mode: exclusion;
+  }
+  .cursor-ring {
+    width: 32px; height: 32px;
+    border: 1px solid var(--accent);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9998;
+    transition: all 0.15s ease;
+    mix-blend-mode: exclusion;
+    opacity: 0.5;
+  }
+
+  /* Grain overlay */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9000;
+    opacity: 0.4;
+  }
+
+  /* ---- HEADER ---- */
+  header {
+    padding: 48px 64px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 32px;
+  }
+
+  .logo {
+    font-family: 'Instrument Serif', serif;
+    font-size: 28px;
+    letter-spacing: -0.5px;
+    line-height: 1;
+  }
+  .logo span { color: var(--accent); font-style: italic; }
+
+  .header-meta {
+    text-align: right;
+    color: var(--muted);
+    font-size: 11px;
+    line-height: 1.8;
+  }
+
+  /* ---- HERO STRIP ---- */
+  .hero-strip {
+    padding: 64px 64px 48px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .mission-statement {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(32px, 5vw, 64px);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -2px;
+    max-width: 800px;
+  }
+
+  .mission-statement .highlight {
+    color: var(--accent);
+    font-style: normal;
+  }
+
+  .mission-statement .dim { color: var(--muted); }
+
+  .munger-quote {
+    margin-top: 32px;
+    padding: 20px 24px;
+    border-left: 2px solid var(--accent2);
+    max-width: 560px;
+    background: rgba(240, 160, 48, 0.04);
+  }
+
+  .munger-quote p {
+    font-family: 'Instrument Serif', serif;
+    font-size: 15px;
+    font-style: italic;
+    color: var(--accent2);
+    line-height: 1.6;
+  }
+
+  .munger-quote cite {
+    display: block;
+    margin-top: 8px;
+    font-size: 10px;
+    font-style: normal;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.05em;
+  }
+
+  /* ---- STATS BAR ---- */
+  .stats-bar {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .stat {
+    padding: 24px 32px;
+    border-right: 1px solid var(--border);
+    position: relative;
+  }
+  .stat:last-child { border-right: none; }
+
+  .stat-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--accent);
+    display: block;
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 6px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .stat-sublabel {
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* ---- MAIN GRID ---- */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 1fr 360px;
+    gap: 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* ---- ROADMAP ---- */
+  .roadmap {
+    padding: 48px 64px;
+    border-right: 1px solid var(--border);
+  }
+
+  .section-label {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .week-block {
+    margin-bottom: 32px;
+    opacity: 0;
+    transform: translateY(16px);
+    animation: fadeUp 0.5s ease forwards;
+  }
+
+  .week-block:nth-child(2) { animation-delay: 0.05s; }
+  .week-block:nth-child(3) { animation-delay: 0.1s; }
+  .week-block:nth-child(4) { animation-delay: 0.15s; }
+  .week-block:nth-child(5) { animation-delay: 0.2s; }
+  .week-block:nth-child(6) { animation-delay: 0.25s; }
+  .week-block:nth-child(7) { animation-delay: 0.3s; }
+  .week-block:nth-child(8) { animation-delay: 0.35s; }
+
+  @keyframes fadeUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .week-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 12px;
+  }
+
+  .week-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--bg);
+    background: var(--accent);
+    padding: 3px 8px;
+    letter-spacing: 0.05em;
+  }
+
+  .week-num.gtm { background: var(--accent3); color: var(--bg); }
+  .week-num.agents { background: var(--accent); color: var(--bg); }
+  .week-num.launch { background: var(--accent2); color: var(--bg); }
+  .week-num.done {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+
+  .week-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: -0.3px;
+  }
+
+  .week-phase {
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    margin-left: auto;
+    text-transform: uppercase;
+  }
+
+  .task-list {
+    list-style: none;
+    padding-left: 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+
+  .task-list li {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    font-size: 11.5px;
+    line-height: 1.4;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    position: relative;
+  }
+
+  .task-list li:hover {
+    border-color: var(--accent);
+    background: rgba(200, 240, 96, 0.04);
+  }
+
+  .task-list li.completed {
+    border-color: var(--border);
+    opacity: 0.5;
+  }
+
+  .task-list li.completed::after {
+    content: '✓';
+    position: absolute;
+    right: 10px;
+    color: var(--accent);
+    font-size: 11px;
+  }
+
+  .task-checkbox {
+    width: 14px;
+    height: 14px;
+    border: 1px solid var(--muted);
+    flex-shrink: 0;
+    margin-top: 1px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    color: var(--accent);
+    transition: all 0.15s;
+  }
+
+  .task-list li.completed .task-checkbox {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--bg);
+  }
+
+  .week-progress-bar {
+    height: 3px;
+    background: var(--border);
+    margin-top: 14px;
+    position: relative;
+  }
+
+  .week-progress-fill {
+    height: 100%;
+    background: var(--accent);
+    transition: width 0.4s ease;
+  }
+
+  /* ---- SIDEBAR ---- */
+  .sidebar {
+    padding: 48px 32px;
+  }
+
+  /* Daily schedule */
+  .schedule-block {
+    margin-bottom: 32px;
+  }
+
+  .time-slot {
+    display: grid;
+    grid-template-columns: 80px 1fr;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    align-items: start;
+  }
+
+  .time-slot:last-child { border-bottom: none; }
+
+  .time {
+    font-size: 11px;
+    color: var(--accent3);
+    font-weight: 500;
+  }
+
+  .time-activity {
+    font-size: 11px;
+    line-height: 1.5;
+  }
+
+  .time-tag {
+    display: inline-block;
+    font-size: 9px;
+    padding: 1px 5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 3px;
+  }
+
+  .time-tag.gtm { background: rgba(96, 200, 240, 0.15); color: var(--accent3); }
+  .time-tag.agents { background: rgba(200, 240, 96, 0.15); color: var(--accent); }
+  .time-tag.build { background: rgba(240, 160, 48, 0.15); color: var(--accent2); }
+  .time-tag.reflect { background: rgba(240, 96, 96, 0.15); color: var(--danger); }
+
+  /* Accountability */
+  .accountability-block {
+    margin-bottom: 32px;
+  }
+
+  .streak-display {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+    margin: 16px 0;
+  }
+
+  .streak-dot {
+    width: 20px; height: 20px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: all 0.1s;
+    position: relative;
+  }
+
+  .streak-dot:hover { border-color: var(--accent); }
+
+  .streak-dot.done { background: var(--accent); border-color: var(--accent); }
+  .streak-dot.missed { background: var(--danger); border-color: var(--danger); opacity: 0.4; }
+  .streak-dot.today { border-color: var(--accent); animation: pulse 1.5s infinite; }
+
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(200, 240, 96, 0.4); }
+    50% { box-shadow: 0 0 0 6px rgba(200, 240, 96, 0); }
+  }
+
+  /* Log */
+  .log-entry {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .log-entry:last-child { border-bottom: none; }
+
+  .log-date {
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+  }
+
+  .log-text {
+    font-size: 12px;
+    line-height: 1.5;
+    margin-top: 4px;
+  }
+
+  .log-input {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    padding: 10px;
+    resize: vertical;
+    min-height: 60px;
+    margin-top: 8px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .log-input:focus { border-color: var(--accent); }
+
+  .btn {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    padding: 8px 16px;
+    background: var(--accent);
+    color: var(--bg);
+    border: none;
+    cursor: pointer;
+    letter-spacing: 0.05em;
+    font-weight: 500;
+    margin-top: 8px;
+    transition: all 0.15s;
+  }
+
+  .btn:hover { background: #d8ff70; }
+  .btn.secondary {
+    background: transparent;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+  }
+
+  /* ---- TOOLS GRID ---- */
+  .tools-section {
+    padding: 48px 64px;
+    border-top: 1px solid var(--border);
+  }
+
+  .tools-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--border);
+    margin-top: 24px;
+  }
+
+  .tool-card {
+    background: var(--bg);
+    padding: 20px;
+    transition: background 0.15s;
+    cursor: pointer;
+  }
+
+  .tool-card:hover { background: var(--surface); }
+
+  .tool-icon {
+    width: 32px; height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    margin-bottom: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+
+  .tool-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  .tool-desc {
+    font-size: 10px;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  .tool-status {
+    display: inline-block;
+    font-size: 9px;
+    padding: 2px 6px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-top: 8px;
+  }
+
+  .tool-status.learn { background: rgba(96, 200, 240, 0.15); color: var(--accent3); }
+  .tool-status.master { background: rgba(200, 240, 96, 0.15); color: var(--accent); }
+  .tool-status.later { background: rgba(100, 100, 96, 0.15); color: var(--muted); }
+
+  /* ---- MUNGER MODELS ---- */
+  .models-section {
+    padding: 48px 64px;
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 24px;
+  }
+
+  .model-card {
+    padding: 24px;
+    border: 1px solid var(--border);
+    transition: all 0.2s;
+  }
+
+  .model-card:hover {
+    border-color: var(--accent2);
+    background: rgba(240, 160, 48, 0.02);
+  }
+
+  .model-num {
+    font-family: 'Instrument Serif', serif;
+    font-size: 48px;
+    color: var(--border);
+    line-height: 1;
+    margin-bottom: 12px;
+  }
+
+  .model-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--accent2);
+    margin-bottom: 8px;
+  }
+
+  .model-text {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+
+  /* ---- JOBS SECTION ---- */
+  .jobs-section {
+    padding: 48px 64px;
+    border-top: 1px solid var(--border);
+  }
+
+  .jobs-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border);
+    margin-top: 24px;
+  }
+
+  .job-card {
+    background: var(--bg);
+    padding: 24px;
+  }
+
+  .job-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .job-salary {
+    font-size: 11px;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+
+  .job-skills {
+    list-style: none;
+    font-size: 10px;
+    color: var(--muted);
+    line-height: 1.8;
+  }
+
+  .job-skills li::before { content: '→ '; color: var(--accent3); }
+
+  .job-timeline {
+    margin-top: 12px;
+    font-size: 10px;
+    color: var(--accent2);
+    letter-spacing: 0.06em;
+  }
+
+  /* ---- FOOTER ---- */
+  footer {
+    padding: 32px 64px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: var(--muted);
+    font-size: 10px;
+  }
+
+  .scrolling-ticker {
+    overflow: hidden;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 0;
+    background: var(--surface);
+  }
+
+  .ticker-inner {
+    display: flex;
+    gap: 64px;
+    animation: ticker 30s linear infinite;
+    white-space: nowrap;
+    color: var(--muted);
+    font-size: 11px;
+  }
+
+  @keyframes ticker {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+
+  .ticker-item { display: inline-flex; align-items: center; gap: 8px; }
+  .ticker-dot { width: 4px; height: 4px; background: var(--accent); border-radius: 50%; }
+
+  /* ---- MODALS ---- */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.8);
+    z-index: 1000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+  }
+
+  .modal-overlay.active { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 40px;
+    max-width: 560px;
+    width: 90%;
+    max-height: 80vh;
+    overflow-y: auto;
+  }
+
+  .modal h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .modal-content {
+    font-size: 12px;
+    line-height: 1.8;
+    color: var(--muted);
+    margin-top: 16px;
+  }
+
+  .modal-content strong { color: var(--text); }
+
+  .close-modal {
+    position: absolute;
+    top: 16px; right: 16px;
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    cursor: pointer;
+    padding: 4px 10px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+  }
+
+  /* ---- TABS ---- */
+  .tab-bar {
+    display: flex;
+    gap: 0;
+    border-bottom: 1px solid var(--border);
+    margin: 0 64px;
+  }
+
+  .tab {
+    padding: 12px 24px;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.15s;
+  }
+
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* Notification dot */
+  .notif {
+    display: inline-block;
+    width: 6px; height: 6px;
+    background: var(--danger);
+    border-radius: 50%;
+    vertical-align: middle;
+    margin-left: 4px;
+  }
+
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">varsha <span>×</span> ai — the operator log</div>
+  <div class="header-meta">
+    <div id="liveDate">—</div>
+    <div>bengaluru, india</div>
+    <div style="color: var(--accent); margin-top:4px;">day <span id="dayCount">1</span> of 90</div>
+  </div>
+</header>
+
+<!-- SCROLLING TICKER -->
+<div class="scrolling-ticker">
+  <div class="ticker-inner">
+    <span class="ticker-item"><span class="ticker-dot"></span> GTM Engineer — Clay + Apollo + n8n</span>
+    <span class="ticker-item"><span class="ticker-dot"></span> AI Agent Builder — Make.com + n8n + OpenAI</span>
+    <span class="ticker-item"><span class="ticker-dot"></span> Product Manager → GTM Engineer transition</span>
+    <span class="ticker-item"><span class="ticker-dot"></span> Charlie Munger: "Acquire worldly wisdom and adjust your behavior accordingly"</span>
+    <span class="ticker-item"><span class="ticker-dot"></span> Top 1% GTM Engineers in India by September 2026</span>
+    <span class="ticker-item"><span class="ticker-dot"></span> GTM Engineer — Clay + Apollo + n8n</span>
+    <span class="ticker-item"><span class="ticker-dot"></span> AI Agent Builder — Make.com + n8n + OpenAI</span>
+    <span class="ticker-item"><span class="ticker-dot"></span> Product Manager → GTM Engineer transition</span>
+    <span class="ticker-item"><span class="ticker-dot"></span> Charlie Munger: "Acquire worldly wisdom and adjust your behavior accordingly"</span>
+    <span class="ticker-item"><span class="ticker-dot"></span> Top 1% GTM Engineers in India by September 2026</span>
+  </div>
+</div>
+
+<!-- HERO -->
+<div class="hero-strip">
+  <h1 class="mission-statement">
+    From <span class="dim">PM</span> to<br>
+    <span class="highlight">GTM Engineer</span><br>
+    + AI Agent Builder<br>
+    <span class="dim">in 90 days.</span>
+  </h1>
+  <div class="munger-quote">
+    <p>"I have nothing to add to what Charlie Munger taught me — go to bed smarter than when you woke up. Use a checklist. Think in latticeworks. Invert the problem."</p>
+    <cite>— Applied to Varsha's career, 2026</cite>
+  </div>
+</div>
+
+<!-- STATS BAR -->
+<div class="stats-bar">
+  <div class="stat">
+    <span class="stat-value" id="streakStat">0</span>
+    <div class="stat-label">day streak</div>
+    <div class="stat-sublabel">mark daily below</div>
+  </div>
+  <div class="stat">
+    <span class="stat-value" id="tasksStat">0</span>
+    <div class="stat-label">tasks done</div>
+    <div class="stat-sublabel">click to complete</div>
+  </div>
+  <div class="stat">
+    <span class="stat-value" id="weekStat">W1</span>
+    <div class="stat-label">current week</div>
+    <div class="stat-sublabel">of 12-week plan</div>
+  </div>
+  <div class="stat">
+    <span class="stat-value" id="pctStat">0%</span>
+    <div class="stat-label">plan complete</div>
+    <div class="stat-sublabel">based on tasks</div>
+  </div>
+  <div class="stat">
+    <span class="stat-value" id="hoursStat">0h</span>
+    <div class="stat-label">hours logged</div>
+    <div class="stat-sublabel">log in notes below</div>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tab-bar">
+  <div class="tab active" onclick="switchTab('roadmap')">Roadmap</div>
+  <div class="tab" onclick="switchTab('daily')">Daily Schedule</div>
+  <div class="tab" onclick="switchTab('tools')">GTM Tools Stack</div>
+  <div class="tab" onclick="switchTab('jobs')">Target Roles</div>
+  <div class="tab" onclick="switchTab('munger')">Munger Frameworks</div>
+</div>
+
+<!-- ============ TAB: ROADMAP ============ -->
+<div id="tab-roadmap" class="tab-content active">
+<div class="main-grid">
+  <div class="roadmap">
+    <div class="section-label">12-week battle plan — click tasks to mark complete</div>
+
+    <!-- WEEK 1 -->
+    <div class="week-block">
+      <div class="week-header">
+        <div class="week-num gtm">W1</div>
+        <div class="week-title">GTM Foundations + Clay Day 1</div>
+        <div class="week-phase">Phase: Orient</div>
+      </div>
+      <ul class="task-list" id="tasks-w1">
+        <li onclick="toggleTask(this)"><div class="task-checkbox"></div>Watch: GTM Engineering 101 — what it is</li>
+        <li onclick="toggleTask(this)"><div class="task-checkbox"></div>Sign up Clay.com free trial + watch all intro videos</li>
+        <li onclick="toggleTask(this)"><div class="task-checkbox"></div>Read: 5 Whys method (interaction-design.org link)</li>
+        <li onclick="toggleTask(this)"><div class="task-checkbox"></div>Watch: TED-Ed critical thinking 5 tips</li>
+        <li onclick="toggleTask(this)"><div class="task-checkbox"></div>Set up LinkedIn — optimize for GTM Engineer</li>
+        <li onclick="toggleTask(this)"><div class="task-checkbox"></div>Build first Clay table: scrape 50 leads for a B2B SaaS</li>
+        <li onclick="toggleTask(this)"><div class="task-checkbox"></div>Learn: What is enrichment? Clay enrichment demo</li>
+        <li onclick="toggleTask(this)"><div class="task-checkbox"></div>HBR article: Reframe the Problem (read + notes)</li>
+      </ul>
+      <div class="week-progress-bar"><div class="week-progress-fill" id="prog-w1" style="width:0%"></div></div>
+    </div>
+
+    <!-- WEEK 2 -->
+    <div class="week-block">
+      <div class="week-header">
+        <div class="week-num gtm">W2</div>
+        <div class="week-title">Clay Deep Dive + Apollo + Cold Outreach</div>
+        <div class="week-phase">Phase: Build</div>
+      </div>
+      <ul class="task-list" id="tasks-w2">
+        <li onclick="toggleTask(this)"><div class="task-checkbox"></div>Clay: waterfall enrichment — email + phone</li>
+        <li onclick="toggleTask(this)"><div class="task-checkbox"></div>Apollo.io: free account, learn search filters</li>
+        <li onclick="toggleTask(this)"><div class="task-checkbox"></div>Write 3 cold email templates using AI personalization</li>
+        <li onclick="toggleTask(this)"><div class="task-checkbox"></div>Connect Clay → Smartlead or Instantly (cold email tool)</li>
+        <li onclick="toggleTask(this)"><div class="task-checkbox"></div>Study: ICP (Ideal Customer Profile) frameworks</li>
+        <li onclick="toggleTask(this)"><div class="task-checkbox"></div>Build a full outbound sequence for a mock company</li>
+        <li onclick="toggleTask(this)"><div class="task-checkbox"></div>Logical fallacies TED-Ed series: 3 episodes</li>
+        <li onclick="toggleTask(this)"><div class="task-checkbox"></div>Post LinkedIn: "Week 1 learnings in GTM Engineering"</li>
+      </ul>
+      <div class="week-progress-bar"><div class="week-progress-fill" id="prog-w2" style="width:0%"></div></div>
+    </div>
+
+    <!-- WEEK 3 -->
+    <div class="week-block">
+      <div class="week-header">
+        <div class="week-num gtm">W3</div>
+        <div class="week-title">n8n Automation + First AI Agent</div>
+        <div class="week-phase">Phase: Build</div>
+      </div>
+      <ul class="task-list" id="tasks-w3">
+        <li onclick="toggleTask(this)"><div class="task-checkbox"></div>Install n8n (free self-hosted or n8n.cloud free tier)</li>
+        <li onclick="toggleTask(this)"><div class="task-checkbox"></div>Build: webhook → AI response → email workflow</li>
+        <li onclick="toggleTask(this)"><div class="task-checkbox"></div>Google AI Skills: Agent Fundamentals course</li>
+        <li onclick="toggleTask(this)"><div class="task-checkbox"></div>Build Speed-to-Lead agent (from Corey Ganim article)</li>
+        <li onclick="toggleTask(this)"><div class="task-checkbox"></div>Connect Clay list → n8n → auto-personalized outreach</li>
+        <li onclick="toggleTask(this)"><div class="task-checkbox"></div>Inductive vs deductive reasoning (Khan Academy)</li>
+        <li onclick="toggleTask(this)"><div class="task-checkbox"></div>Document your agent build as a case study</li>
+        <li onclick="toggleTask(this)"><div class="task-checkbox"></div>Apply to 5 GTM Engineer / RevOps roles on LinkedIn</li>
+      </ul>
+      <div class="week-progress-bar"><div class="week-progress-fill" id="prog-w3" style="width:0%"></div></div>
+    </div>
+
+    <!-- WEEK 4 -->
+    <div class="week-block">
+      <div class="week-header">
+        <div class="week-num launch">W4</div>
+        <div class="week-title">First Freelance GTM Project + Job Applications</div>
+        <div class="week-phase">Phase: Ship</div>
+      </div>
+      <ul class="task-list" id="tasks-w4">
+        <li onclick="toggleTask(this)"><div class="task-checkbox"></div>Offer free GTM audit to 3 startups on LinkedIn</li>
+        <li onclick="toggleTask(this)"><div class="task-checkbox"></div>Build: LinkedIn scraper Clay → CRM workflow</li>
+        <li onclick="toggleTask(this)"><div class="task-checkbox"></div>Make.com: replicate your n8n agent (learn both tools)</li>
+        <li onclick="toggleTask(this)"><div class="task-checkbox"></div>Write case study: "How I built a lead gen system in 3 weeks"</li>
+        <li onclick="toggleTask(this)"><div class="task-checkbox"></div>Apply to 10 more GTM/Growth/RevOps roles</li>
+        <li onclick="toggleTask(this)"><div class="task-checkbox"></div>Google Skills: Generative AI Leader path (start)</li>
+        <li onclick="toggleTask(this)"><div class="task-checkbox"></div>Post: LinkedIn article on your agent build</li>
+        <li onclick="toggleTask(this)"><div class="task-checkbox"></div>Week 4 reflection: what is your unfair advantage?</li>
+      </ul>
+      <div class="week-progress-bar"><div class="week-progress-fill" id="prog-w4" style="width:0%"></div></div>
+    </div>
+
+    <!-- WEEK 5-6 -->
+    <div class="week-block">
+      <div class="week-header">
+        <div class="week-num agents">W5-6</div>
+        <div class="week-title">AI Agents Deep: Memory + Multi-step + LangChain</div>
+        <div class="week-phase">Phase: Level Up</div>
+      </div>
+      <ul class="task-list" id="tasks-w5">
+        <li onclick="toggleTask(this)"><div class="task-checkbox"></div>HuggingFace Agents Course — complete Weeks 1-4</li>
+        <li onclick="toggleTask(this)"><div class="task-checkbox"></div>Build: research agent (searches web → summarizes → emails)</li>
+        <li onclick="toggleTask(this)"><div class="task-checkbox"></div>Clay: advanced — AI columns, custom prompts</li>
+        <li onclick="toggleTask(this)"><div class="task-checkbox"></div>Instantly or Smartlead: run first live cold campaign</li>
+        <li onclick="toggleTask(this)"><div class="task-checkbox"></div>Learn: CRM basics — HubSpot free tier setup</li>
+        <li onclick="toggleTask(this)"><div class="task-checkbox"></div>Google Skills: NotebookLM course for research workflows</li>
+        <li onclick="toggleTask(this)"><div class="task-checkbox"></div>Build: account research agent using Clay + AI</li>
+        <li onclick="toggleTask(this)"><div class="task-checkbox"></div>Apply to 15 more roles — track in spreadsheet</li>
+      </ul>
+      <div class="week-progress-bar"><div class="week-progress-fill" id="prog-w5" style="width:0%"></div></div>
+    </div>
+
+    <!-- WEEK 7-8 -->
+    <div class="week-block">
+      <div class="week-header">
+        <div class="week-num agents">W7-8</div>
+        <div class="week-title">Claude Code Entry + Portfolio Build</div>
+        <div class="week-phase">Phase: Ship</div>
+      </div>
+      <ul class="task-list" id="tasks-w7">
+        <li onclick="toggleTask(this)"><div class="task-checkbox"></div>Subscribe Claude Pro — start Claude Code (npm install)</li>
+        <li onclick="toggleTask(this)"><div class="task-checkbox"></div>First project: build your own progress tracker with Claude Code</li>
+        <li onclick="toggleTask(this)"><div class="task-checkbox"></div>Build: AI-powered GTM outreach template generator</li>
+        <li onclick="toggleTask(this)"><div class="task-checkbox"></div>Publish case study #2: multi-agent outbound system</li>
+        <li onclick="toggleTask(this)"><div class="task-checkbox"></div>Reach out to 5 GTM leaders on LinkedIn for informational</li>
+        <li onclick="toggleTask(this)"><div class="task-checkbox"></div>Freelance: land first paid GTM automation project</li>
+        <li onclick="toggleTask(this)"><div class="task-checkbox"></div>Build portfolio page (use Claude Code + Vercel deploy)</li>
+        <li onclick="toggleTask(this)"><div class="task-checkbox"></div>Apply to 20 roles — include portfolio link</li>
+      </ul>
+      <div class="week-progress-bar"><div class="week-progress-fill" id="prog-w7" style="width:0%"></div></div>
+    </div>
+
+    <!-- WEEK 9-10 -->
+    <div class="week-block">
+      <div class="week-header">
+        <div class="week-num launch">W9-10</div>
+        <div class="week-title">Advanced GTM + Signal-Based Selling</div>
+        <div class="week-phase">Phase: Master</div>
+      </div>
+      <ul class="task-list" id="tasks-w9">
+        <li onclick="toggleTask(this)"><div class="task-checkbox"></div>Learn: intent signals — job postings, funding, hiring</li>
+        <li onclick="toggleTask(this)"><div class="task-checkbox"></div>Clay: build signal-based outreach (funding round trigger)</li>
+        <li onclick="toggleTask(this)"><div class="task-checkbox"></div>Build: Slack bot that alerts on trigger events</li>
+        <li onclick="toggleTask(this)"><div class="task-checkbox"></div>Berkeley LLM Agents course — begin (free)</li>
+        <li onclick="toggleTask(this)"><div class="task-checkbox"></div>CrewAI: build 2-agent research + writing team</li>
+        <li onclick="toggleTask(this)"><div class="task-checkbox"></div>Pitch deck: "How I can 10x your outbound" for job interviews</li>
+        <li onclick="toggleTask(this)"><div class="task-checkbox"></div>LinkedIn: post 3x/week — GTM insights content</li>
+        <li onclick="toggleTask(this)"><div class="task-checkbox"></div>Target 5 companies for direct outreach (your own GTM)</li>
+      </ul>
+      <div class="week-progress-bar"><div class="week-progress-fill" id="prog-w9" style="width:0%"></div></div>
+    </div>
+
+    <!-- WEEK 11-12 -->
+    <div class="week-block">
+      <div class="week-header">
+        <div class="week-num launch">W11-12</div>
+        <div class="week-title">Capstone + Land the Role</div>
+        <div class="week-phase">Phase: Deploy</div>
+      </div>
+      <ul class="task-list" id="tasks-w11">
+        <li onclick="toggleTask(this)"><div class="task-checkbox"></div>Capstone: end-to-end GTM automation system (Clay+n8n+AI)</li>
+        <li onclick="toggleTask(this)"><div class="task-checkbox"></div>Open-source capstone on GitHub with detailed README</li>
+        <li onclick="toggleTask(this)"><div class="task-checkbox"></div>Record 5-min Loom: demo your full GTM stack</li>
+        <li onclick="toggleTask(this)"><div class="task-checkbox"></div>Interview prep: 10 GTM case questions + your answers</li>
+        <li onclick="toggleTask(this)"><div class="task-checkbox"></div>Negotiate offers: know your market rate (₹12-25L range)</li>
+        <li onclick="toggleTask(this)"><div class="task-checkbox"></div>Freelance: price Speed-to-Lead agents at ₹1-2L per build</li>
+        <li onclick="toggleTask(this)"><div class="task-checkbox"></div>Final LinkedIn article: "How I became a GTM Engineer in 90 days"</li>
+        <li onclick="toggleTask(this)"><div class="task-checkbox"></div>🎯 Accept an offer or sign first ₹1L+ freelance contract</li>
+      </ul>
+      <div class="week-progress-bar"><div class="week-progress-fill" id="prog-w11" style="width:0%"></div></div>
+    </div>
+  </div>
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="section-label">Daily Log</div>
+
+    <div class="accountability-block">
+      <div style="font-size:11px; color: var(--muted); margin-bottom:8px;">30-day streak tracker — click a dot to mark the day</div>
+      <div class="streak-display" id="streakDots"></div>
+      <div style="display:flex; gap: 16px; font-size: 10px; color: var(--muted); margin-top:4px;">
+        <span>■ <span style="color:var(--accent)">done</span></span>
+        <span>■ <span style="color:var(--danger)">missed</span></span>
+        <span>■ <span style="color:var(--muted)">upcoming</span></span>
+      </div>
+    </div>
+
+    <div class="schedule-block">
+      <div class="section-label">Today's Log</div>
+      <textarea class="log-input" id="logInput" placeholder="What did you build, learn, or ship today?&#10;Include: hours spent, tools used, blockers hit..."></textarea>
+      <div style="display: flex; gap: 8px; align-items: center;">
+        <button class="btn" onclick="saveLog()">+ Log Entry</button>
+        <span style="font-size:10px; color: var(--muted)" id="logStatus"></span>
+      </div>
+    </div>
+
+    <div id="logEntries" style="margin-top: 16px; max-height: 320px; overflow-y: auto;"></div>
+
+    <div style="margin-top: 32px;">
+      <div class="section-label">Accountability Rules</div>
+      <div style="font-size: 11px; color: var(--muted); line-height: 2;">
+        → Log every day before midnight<br>
+        → Weekly: share progress on LinkedIn<br>
+        → If 2 days missed = restart streak<br>
+        → Find 1 accountability partner<br>
+        → Saturday: weekly review (1hr)<br>
+        → Sunday: plan next week (1hr)<br>
+        → Monthly: re-read Munger models
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ============ TAB: DAILY SCHEDULE ============ -->
+<div id="tab-daily" class="tab-content">
+<div style="padding: 48px 64px;">
+  <div class="section-label">6-7 hour daily schedule — designed for a working PM</div>
+
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 48px;">
+    <div>
+      <div style="font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; margin-bottom: 20px; color: var(--accent)">Weekday Schedule</div>
+      <div class="time-slot">
+        <div class="time">6:00–7:00</div>
+        <div class="time-activity">
+          <div class="time-tag reflect">Wake + Prime</div>
+          <div>Read 10 pages (Almanack, product thinking). Journal: 3 things to learn today. No phone until this is done.</div>
+        </div>
+      </div>
+      <div class="time-slot">
+        <div class="time">7:00–9:00</div>
+        <div class="time-activity">
+          <div class="time-tag gtm">Deep GTM</div>
+          <div>Clay / Apollo / n8n — hands-on building. Hardest skill of the day goes here. Zero distractions.</div>
+        </div>
+      </div>
+      <div class="time-slot">
+        <div class="time">9:00–10:30</div>
+        <div class="time-activity">
+          <div class="time-tag">Work (Finanjo)</div>
+          <div>Day job — but apply GTM lens to everything. Notice what could be automated. Build PM→GTM bridge.</div>
+        </div>
+      </div>
+      <div class="time-slot">
+        <div class="time">12:00–1:30</div>
+        <div class="time-activity">
+          <div class="time-tag agents">Lunch + Course</div>
+          <div>Lunch while watching 1 course video. Google Skills / HuggingFace / YouTube walkthroughs.</div>
+        </div>
+      </div>
+      <div class="time-slot">
+        <div class="time">6:30–8:30</div>
+        <div class="time-activity">
+          <div class="time-tag agents">AI Agents Build</div>
+          <div>n8n / Make.com / Claude Code. Build something every single day. Ship > study.</div>
+        </div>
+      </div>
+      <div class="time-slot">
+        <div class="time">8:30–9:30</div>
+        <div class="time-activity">
+          <div class="time-tag build">Apply + Network</div>
+          <div>5 job applications. 2 LinkedIn DMs to GTM engineers. Write 1 post or comment on GTM topics.</div>
+        </div>
+      </div>
+      <div class="time-slot">
+        <div class="time">9:30–10:00</div>
+        <div class="time-activity">
+          <div class="time-tag reflect">Daily Log</div>
+          <div>Update this tracker. What did you build? What clicked? What confused you? Log it here.</div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div style="font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; margin-bottom: 20px; color: var(--accent2)">Weekend Schedule</div>
+      <div style="font-size: 11px; color: var(--muted); line-height: 2; padding: 20px; border: 1px solid var(--border);">
+        <strong style="color: var(--text); display:block; margin-bottom: 8px;">Saturday — Build Day</strong>
+        6am–8am: Weekly review. What stuck? What didn't?<br>
+        8am–12pm: Long build session. Ship a full project.<br>
+        12pm–2pm: Break + walk outside.<br>
+        2pm–5pm: Study / course / read documentation.<br>
+        5pm–7pm: Write LinkedIn case study or article.<br><br>
+
+        <strong style="color: var(--text); display:block; margin-bottom: 8px;">Sunday — Consolidate + Plan</strong>
+        8am–10am: Read (Almanack, industry blogs).<br>
+        10am–12pm: Apply to 10+ jobs in one batch.<br>
+        12pm–2pm: Network — DMs, communities, Twitter/X.<br>
+        2pm–4pm: Plan next week's roadmap tasks.<br>
+        4pm–5pm: Rest. Do NOT grind 7 days straight.
+      </div>
+
+      <div style="margin-top: 32px; font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; margin-bottom: 20px; color: var(--accent3)">The Munger Rule</div>
+      <div style="font-size: 11px; color: var(--muted); line-height: 2; padding: 20px; border: 1px solid var(--border); border-left: 2px solid var(--accent3);">
+        "Go to bed every night a little wiser than you were when you got up."<br><br>
+        Before sleep, answer 3 questions:<br>
+        <strong style="color:var(--text)">1.</strong> What did I build today?<br>
+        <strong style="color:var(--text)">2.</strong> What was one thing I was wrong about?<br>
+        <strong style="color:var(--text)">3.</strong> What is the one thing that, if I knew it, would change everything?
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ============ TAB: TOOLS ============ -->
+<div id="tab-tools" class="tab-content">
+<div class="tools-section">
+  <div class="section-label">GTM engineer full stack — with priority order</div>
+  <div class="tools-grid">
+    <div class="tool-card">
+      <div class="tool-icon">🏺</div>
+      <div class="tool-name">Clay.com</div>
+      <div class="tool-desc">Lead enrichment, AI columns, waterfall email finding. The #1 GTM tool of 2026. Learn this first.</div>
+      <div class="tool-status master">Master First</div>
+    </div>
+    <div class="tool-card">
+      <div class="tool-icon">🚀</div>
+      <div class="tool-name">Apollo.io</div>
+      <div class="tool-desc">Lead database, sequencing, email/phone finder. Complements Clay perfectly.</div>
+      <div class="tool-status master">Master First</div>
+    </div>
+    <div class="tool-card">
+      <div class="tool-icon">⚡</div>
+      <div class="tool-name">n8n</div>
+      <div class="tool-desc">Self-hosted automation. Build full AI agent workflows. More powerful than Zapier for GTM.</div>
+      <div class="tool-status master">Master First</div>
+    </div>
+    <div class="tool-card">
+      <div class="tool-icon">🔗</div>
+      <div class="tool-name">Make.com</div>
+      <div class="tool-desc">Visual automation builder. Easier entry point. Use alongside n8n for client work.</div>
+      <div class="tool-status learn">Learn Week 4</div>
+    </div>
+    <div class="tool-card">
+      <div class="tool-icon">📧</div>
+      <div class="tool-name">Instantly / Smartlead</div>
+      <div class="tool-desc">Cold email infrastructure. Deliverability, sequences, A/B testing. Pair with Clay lists.</div>
+      <div class="tool-status learn">Learn Week 2</div>
+    </div>
+    <div class="tool-card">
+      <div class="tool-icon">🎯</div>
+      <div class="tool-name">HubSpot CRM</div>
+      <div class="tool-desc">Free CRM. GTM engineers must understand CRM architecture and how data flows.</div>
+      <div class="tool-status learn">Learn Week 3</div>
+    </div>
+    <div class="tool-card">
+      <div class="tool-icon">🤖</div>
+      <div class="tool-name">OpenAI API</div>
+      <div class="tool-desc">GPT-4o for agents. Write prompts, call APIs, build AI-powered personalization in outreach.</div>
+      <div class="tool-status learn">Learn Week 3</div>
+    </div>
+    <div class="tool-card">
+      <div class="tool-icon">👁</div>
+      <div class="tool-name">Phantombuster</div>
+      <div class="tool-desc">LinkedIn scraping automation. Extract leads at scale. Pairs with Clay enrichment.</div>
+      <div class="tool-status learn">Learn Week 5</div>
+    </div>
+    <div class="tool-card">
+      <div class="tool-icon">📡</div>
+      <div class="tool-name">Lusha / ZoomInfo</div>
+      <div class="tool-desc">B2B contact data enrichment. Know these for enterprise GTM roles.</div>
+      <div class="tool-status later">Learn Later</div>
+    </div>
+    <div class="tool-card">
+      <div class="tool-icon">💬</div>
+      <div class="tool-name">Twilio</div>
+      <div class="tool-desc">SMS + voice for agents. Speed-to-Lead agents use Twilio for instant text responses.</div>
+      <div class="tool-status learn">Learn Week 3</div>
+    </div>
+    <div class="tool-card">
+      <div class="tool-icon">📊</div>
+      <div class="tool-name">Mixpanel / Amplitude</div>
+      <div class="tool-desc">Product analytics. Your PM background means this is already half-known. Build on it.</div>
+      <div class="tool-status learn">Leverage PM BG</div>
+    </div>
+    <div class="tool-card">
+      <div class="tool-icon">🖥</div>
+      <div class="tool-name">Claude Code</div>
+      <div class="tool-desc">Buy Claude Pro at Week 7. Use for portfolio site, custom agent UIs, README generation.</div>
+      <div class="tool-status later">Buy at Week 7</div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ============ TAB: JOBS ============ -->
+<div id="tab-jobs" class="tab-content">
+<div class="jobs-section">
+  <div class="section-label">Target roles — sorted by fastest to land given your background</div>
+  <div class="jobs-grid">
+    <div class="job-card">
+      <div class="job-title">GTM Engineer</div>
+      <div class="job-salary">₹12–25 LPA | Bengaluru/Remote</div>
+      <ul class="job-skills">
+        <li>Clay + Apollo proficiency</li>
+        <li>n8n / Make automation</li>
+        <li>AI outreach personalization</li>
+        <li>CRM data architecture</li>
+        <li>SQL / basic scripting</li>
+      </ul>
+      <div class="job-timeline">🎯 Target: Week 6–10</div>
+    </div>
+    <div class="job-card">
+      <div class="job-title">Revenue Operations (RevOps)</div>
+      <div class="job-salary">₹10–20 LPA | Series A–C startups</div>
+      <ul class="job-skills">
+        <li>HubSpot / Salesforce CRM</li>
+        <li>Sales funnel optimization</li>
+        <li>Reporting dashboards</li>
+        <li>Process automation</li>
+        <li>Cross-functional execution ✓ (you have this)</li>
+      </ul>
+      <div class="job-timeline">🎯 Target: Week 4–8</div>
+    </div>
+    <div class="job-card">
+      <div class="job-title">Growth PM / Growth Engineer</div>
+      <div class="job-salary">₹15–30 LPA | Product-led companies</div>
+      <ul class="job-skills">
+        <li>PM experience ✓ (you have this)</li>
+        <li>Experimentation / A-B testing</li>
+        <li>Funnel analytics</li>
+        <li>AI-powered growth loops</li>
+        <li>Technical integrations ✓</li>
+      </ul>
+      <div class="job-timeline">🎯 Target: Week 8–12</div>
+    </div>
+    <div class="job-card">
+      <div class="job-title">AI Automation Consultant</div>
+      <div class="job-salary">₹1–3L per project | Freelance</div>
+      <ul class="job-skills">
+        <li>Speed-to-Lead agent builds</li>
+        <li>Outbound automation systems</li>
+        <li>n8n / Make workflows</li>
+        <li>Client delivery + case studies</li>
+        <li>Self-employed, start any time</li>
+      </ul>
+      <div class="job-timeline">🎯 Start: Week 4 (parallel)</div>
+    </div>
+    <div class="job-card">
+      <div class="job-title">Sales Ops / Demand Gen Manager</div>
+      <div class="job-salary">₹8–18 LPA | B2B SaaS</div>
+      <ul class="job-skills">
+        <li>Lead generation workflows</li>
+        <li>Marketing automation</li>
+        <li>ICP definition and targeting</li>
+        <li>Content + SEO strategy awareness</li>
+        <li>Performance analytics</li>
+      </ul>
+      <div class="job-timeline">🎯 Target: Week 6–10</div>
+    </div>
+    <div class="job-card">
+      <div class="job-title">AI Product Manager</div>
+      <div class="job-salary">₹18–40 LPA | AI-first companies</div>
+      <ul class="job-skills">
+        <li>PM experience ✓ deep</li>
+        <li>LLM / agent product knowledge</li>
+        <li>API integration experience ✓</li>
+        <li>Consent/compliance experience ✓</li>
+        <li>GTM strategy for AI products</li>
+      </ul>
+      <div class="job-timeline">🎯 Target: Month 4+</div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ============ TAB: MUNGER ============ -->
+<div id="tab-munger" class="tab-content">
+<div style="padding: 48px 64px 0;">
+  <div class="section-label">Charlie Munger's mental models — applied to your career transition</div>
+</div>
+<div class="models-section">
+  <div class="model-card">
+    <div class="model-num">01</div>
+    <div class="model-name">Inversion</div>
+    <div class="model-text">Munger's core: don't ask "how do I succeed?" Ask "what would guarantee I fail?" Then avoid those things.<br><br>
+    Applied to you: What would guarantee you DON'T become a GTM Engineer? Not building anything. Not applying. Studying instead of shipping. Waiting until you "feel ready." Invert these — ship daily, apply weekly, ready enough = good enough.</div>
+  </div>
+  <div class="model-card">
+    <div class="model-num">02</div>
+    <div class="model-name">Latticework of Mental Models</div>
+    <div class="model-text">Munger never studied just one discipline. He built a latticework — borrowing ideas from psychology, physics, history, biology to solve any problem.<br><br>
+    Applied to you: Your PM brain + engineering curiosity + understanding of Indian B2B markets = a latticework nobody else has. GTM engineers who understand consent flows (your AA work) are extraordinarily rare. That IS your edge.</div>
+  </div>
+  <div class="model-card">
+    <div class="model-num">03</div>
+    <div class="model-name">Circle of Competence</div>
+    <div class="model-text">Know what you know and know what you don't. Operate inside your circle and expand it slowly and deliberately.<br><br>
+    Applied to you: Your circle right now — product, fintech integrations, consent flows, onboarding. Expand methodically to: Clay, n8n, outbound systems. Don't jump to Python/ML yet. Expand the edge, don't leap outside it.</div>
+  </div>
+  <div class="model-card">
+    <div class="model-num">04</div>
+    <div class="model-name">The Lollapalooza Effect</div>
+    <div class="model-text">When multiple forces all push in the same direction simultaneously, you get extreme outcomes — far bigger than any single cause.<br><br>
+    Applied to you: Your PM experience + GTM skills + AI agents knowledge + strong LinkedIn content + Indian fintech network = lollapalooza. No single skill lands the role. All of them together make you irresistible.</div>
+  </div>
+  <div class="model-card">
+    <div class="model-num">05</div>
+    <div class="model-name">Opportunity Cost</div>
+    <div class="model-text">Every hour spent on X is an hour not spent on Y. Munger was ruthless about this — he only did what only he could do best.<br><br>
+    Applied to you: Don't learn Python deeply when you can build real agents with n8n in a fraction of the time. Your opportunity cost of 3 months of Python = 3 months of not landing GTM roles. Ship first, code later.</div>
+  </div>
+  <div class="model-card">
+    <div class="model-num">06</div>
+    <div class="model-name">Avoiding Envy + Comparison</div>
+    <div class="model-text">Munger called envy "the most foolish of the deadly sins" — you can't win by wanting what others have. Build your own game.<br><br>
+    Applied to you: Don't compare yourself to people who've been GTM engineers for 3 years. You have 8 months of PM experience that most GTM engineers don't have. Run your own race. Your path is Fintech PM → GTM with AI superpowers.</div>
+  </div>
+</div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div>varsha chandrashekar × ai operator log × bengaluru 2026</div>
+  <div style="color: var(--accent)">built to become top 1%</div>
+  <div>"go to bed smarter than you woke up" — munger</div>
+</footer>
+
+<script>
+// Custom cursor
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.left = (mx-4)+'px';
+  cursor.style.top = (my-4)+'px';
+});
+function animateRing(){
+  rx += (mx-rx-16)*0.12;
+  ry += (my-ry-16)*0.12;
+  ring.style.left = rx+'px';
+  ring.style.top = ry+'px';
+  requestAnimationFrame(animateRing);
+}
+animateRing();
+
+// Live date
+function updateDate(){
+  const d = new Date();
+  document.getElementById('liveDate').textContent = d.toLocaleDateString('en-IN',{weekday:'short',year:'numeric',month:'short',day:'numeric'});
+}
+updateDate(); setInterval(updateDate, 60000);
+
+// Storage helpers
+function save(k,v){ try{localStorage.setItem('varsha_'+k,JSON.stringify(v));}catch(e){} }
+function load(k,def=null){ try{const v=localStorage.getItem('varsha_'+k);return v!==null?JSON.parse(v):def;}catch(e){return def;} }
+
+// Task system
+let tasks = load('tasks',{});
+
+function toggleTask(el){
+  const id = el.parentElement.id + '-' + Array.from(el.parentElement.children).indexOf(el);
+  tasks[id] = !tasks[id];
+  if(tasks[id]) el.classList.add('completed');
+  else el.classList.remove('completed');
+  el.querySelector('.task-checkbox').textContent = tasks[id] ? '✓' : '';
+  save('tasks', tasks);
+  updateStats();
+  updateWeekProgress();
+}
+
+function initTasks(){
+  document.querySelectorAll('.task-list').forEach(ul => {
+    Array.from(ul.children).forEach((li, i) => {
+      const id = ul.id + '-' + i;
+      if(tasks[id]){
+        li.classList.add('completed');
+        li.querySelector('.task-checkbox').textContent = '✓';
+      }
+    });
+  });
+}
+
+function updateWeekProgress(){
+  ['w1','w2','w3','w4','w5','w7','w9','w11'].forEach(w => {
+    const ul = document.getElementById('tasks-'+w);
+    if(!ul) return;
+    const total = ul.children.length;
+    const done = Array.from(ul.children).filter(li=>li.classList.contains('completed')).length;
+    const bar = document.getElementById('prog-'+w);
+    if(bar) bar.style.width = (done/total*100)+'%';
+  });
+}
+
+function updateStats(){
+  const allTasks = document.querySelectorAll('.task-list li');
+  const done = document.querySelectorAll('.task-list li.completed');
+  document.getElementById('tasksStat').textContent = done.length;
+  document.getElementById('pctStat').textContent = Math.round(done.length/allTasks.length*100)+'%';
+}
+
+// Streak system
+let streak = load('streak', {});
+const startDate = load('startDate', new Date().toDateString());
+save('startDate', startDate);
+
+function buildStreak(){
+  const container = document.getElementById('streakDots');
+  container.innerHTML='';
+  const today = new Date().toDateString();
+  for(let i=0;i<30;i++){
+    const d = document.createElement('div');
+    d.className='streak-dot';
+    const start = new Date(startDate);
+    start.setDate(start.getDate()+i);
+    const key = start.toDateString();
+    if(streak[key]==='done') d.classList.add('done');
+    else if(streak[key]==='missed') d.classList.add('missed');
+    else if(key===today) d.classList.add('today');
+    d.title = start.toLocaleDateString('en-IN',{month:'short',day:'numeric'});
+    d.onclick = () => {
+      if(streak[key]==='done') streak[key]='missed';
+      else if(streak[key]==='missed') delete streak[key];
+      else streak[key]='done';
+      save('streak',streak);
+      buildStreak();
+      updateStreakCount();
+    };
+    container.appendChild(d);
+  }
+}
+
+function updateStreakCount(){
+  let count=0, today=new Date();
+  for(let i=0;i<30;i++){
+    const d=new Date(today);
+    d.setDate(d.getDate()-i);
+    if(streak[d.toDateString()]==='done') count++;
+    else break;
+  }
+  document.getElementById('streakStat').textContent=count;
+}
+
+function updateDayCount(){
+  const start = new Date(startDate);
+  const today = new Date();
+  const diff = Math.floor((today-start)/(1000*60*60*24))+1;
+  document.getElementById('dayCount').textContent = Math.max(1,diff);
+}
+
+// Log system
+let logs = load('logs',[]);
+let hours = load('hours',0);
+
+function renderLogs(){
+  const container = document.getElementById('logEntries');
+  container.innerHTML = '';
+  [...logs].reverse().forEach(log => {
+    const div = document.createElement('div');
+    div.className = 'log-entry';
+    div.innerHTML = `<div class="log-date">${log.date}</div><div class="log-text">${log.text}</div>`;
+    container.appendChild(div);
+  });
+}
+
+function saveLog(){
+  const text = document.getElementById('logInput').value.trim();
+  if(!text) return;
+  const entry = {date: new Date().toLocaleString('en-IN'), text};
+  logs.push(entry);
+  save('logs', logs);
+  // Extract hours
+  const hourMatch = text.match(/(\d+(?:\.\d+)?)\s*h(?:ours?)?/i);
+  if(hourMatch) { hours += parseFloat(hourMatch[1]); save('hours',hours); }
+  document.getElementById('logInput').value = '';
+  document.getElementById('logStatus').textContent = '✓ saved';
+  setTimeout(()=>document.getElementById('logStatus').textContent='', 2000);
+  renderLogs();
+  document.getElementById('hoursStat').textContent = hours+'h';
+}
+
+// Tabs
+function switchTab(name){
+  document.querySelectorAll('.tab').forEach((t,i)=>{
+    const names=['roadmap','daily','tools','jobs','munger'];
+    t.classList.toggle('active', names[i]===name);
+  });
+  document.querySelectorAll('.tab-content').forEach(c=>c.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+}
+
+// Week tracker
+function updateCurrentWeek(){
+  const start = new Date(startDate);
+  const today = new Date();
+  const diff = Math.floor((today-start)/(1000*60*60*24));
+  const week = Math.min(12, Math.floor(diff/7)+1);
+  document.getElementById('weekStat').textContent = 'W'+week;
+}
+
+// Init
+initTasks();
+buildStreak();
+updateStreakCount();
+renderLogs();
+updateStats();
+updateWeekProgress();
+updateDayCount();
+updateCurrentWeek();
+document.getElementById('hoursStat').textContent = hours+'h';
+</script>
+</body>
+</html>
